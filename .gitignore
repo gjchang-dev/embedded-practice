@@ -1,0 +1,11 @@
+# 給人看：環境 repo 不收的東西
+
+# 作品放在 projects/，每個作品自己是一個 git repo，不進這個 repo
+projects/
+
+# macOS 的資料夾資訊檔
+.DS_Store
+
+# 在根目錄臨時編出來的東西
+*.o
+a.out

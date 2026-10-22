@@ -1,0 +1,19 @@
+// 給人看：embedded-practice 的 Dev Container 設定
+{
+  "name": "embedded-practice",
+  "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
+  "shutdownAction": "none",
+  "runArgs": ["--name", "embedded-practice"],
+  // 容器的預設語系：C.UTF-8 是 Ubuntu 內建的，不用另外裝語系套件
+  "containerEnv": { "LANG": "C.UTF-8" },
+
+  "mounts": [
+    // Mac 上的 dotfiles 掛進容器：同一份檔案，Mac 改了容器馬上看到
+    "source=${localEnv:HOME}/git/dotfiles,target=/home/vscode/dotfiles,type=bind",
+    // bash 歷史記錄存在 Docker named volume，Rebuild 只刪容器、不刪 volume
+    "source=embedded-practice-bashhistory,target=/commandhistory,type=volume"
+  ],
+
+  // 容器建立時（包括每次 Rebuild）執行：放行 fzf 的按鍵綁定檔 → 裝工具 → 修 volume 權限 → 接上 dotfiles
+  "postCreateCommand": "echo 'path-include=/usr/share/doc/fzf/*' | sudo tee /etc/dpkg/dpkg.cfg.d/zz-fzf-docs >/dev/null && sudo apt-get update && sudo apt-get install -y --no-install-recommends vim fzf ripgrep universal-ctags cscope && sudo chown vscode:vscode /commandhistory && bash /home/vscode/dotfiles/install.sh"
+}
