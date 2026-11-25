@@ -21,7 +21,11 @@
     "vscode": {
       "extensions": [
         // Markdown 預覽（Cmd+Shift+V）能畫出 mermaid 圖
-        "bierner.markdown-mermaid"
+        "bierner.markdown-mermaid",
+        // Makefile 專案支援：建置、選 target、搭配 cpptools 提供 IntelliSense
+        "ms-vscode.makefile-tools",
+        // Claude Code
+        "anthropic.claude-code"
       ]
     }
   },
@@ -36,6 +40,6 @@
     "source=${localEnv:HOME}/.claude-devcontainer/embedded-practice,target=/home/vscode/.claude,type=bind"
   ],
 
-  // 容器建立時（包括每次 Rebuild）執行：放行 fzf 的按鍵綁定檔 → 裝工具 → 修 volume 權限 → 接上 dotfiles
-  "postCreateCommand": "echo 'path-include=/usr/share/doc/fzf/*' | sudo tee /etc/dpkg/dpkg.cfg.d/zz-fzf-docs >/dev/null && sudo apt-get update && sudo apt-get install -y --no-install-recommends vim fzf ripgrep universal-ctags cscope && sudo chown vscode:vscode /commandhistory && bash /home/vscode/dotfiles/install.sh"
+  // 容器建立時（包括每次 Rebuild）執行：放行 fzf 的按鍵綁定檔 → 裝工具（含 tig：終端機裡看 git 歷史）→ 修 volume 權限 → 接上 dotfiles
+  "postCreateCommand": "echo 'path-include=/usr/share/doc/fzf/*' | sudo tee /etc/dpkg/dpkg.cfg.d/zz-fzf-docs >/dev/null && sudo apt-get update && sudo apt-get install -y --no-install-recommends vim fzf ripgrep universal-ctags cscope tig && sudo chown vscode:vscode /commandhistory && bash /home/vscode/dotfiles/install.sh"
 }
