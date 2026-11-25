@@ -5,13 +5,35 @@
   "shutdownAction": "none",
   "runArgs": ["--name", "embedded-practice"],
   // 容器的預設語系：C.UTF-8 是 Ubuntu 內建的，不用另外裝語系套件
-  "containerEnv": { "LANG": "C.UTF-8" },
+  // CLAUDE_CONFIG_DIR：讓 Claude Code 把 .claude.json 也放進 ~/.claude，整包存到 Mac 上
+  "containerEnv": {
+    "LANG": "C.UTF-8",
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  // GitHub CLI（gh）：在命令列建 repo、開 PR；用官方 feature 安裝，版本比 Ubuntu apt 的新
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // VS Code 擴充套件：寫在這裡，Rebuild 後會自動裝回來
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // Markdown 預覽（Cmd+Shift+V）能畫出 mermaid 圖
+        "bierner.markdown-mermaid"
+      ]
+    }
+  },
 
   "mounts": [
     // Mac 上的 dotfiles 掛進容器：同一份檔案，Mac 改了容器馬上看到
     "source=${localEnv:HOME}/git/dotfiles,target=/home/vscode/dotfiles,type=bind",
     // bash 歷史記錄存在 Docker named volume，Rebuild 只刪容器、不刪 volume
-    "source=embedded-practice-bashhistory,target=/commandhistory,type=volume"
+    "source=embedded-practice-bashhistory,target=/commandhistory,type=volume",
+    // Claude Code 的對話紀錄、記憶、設定存在 Mac 上：Rebuild 不會掉，Time Machine 會備份
+    // Mac 上要先建好這個資料夾，否則容器起不來
+    "source=${localEnv:HOME}/.claude-devcontainer/embedded-practice,target=/home/vscode/.claude,type=bind"
   ],
 
   // 容器建立時（包括每次 Rebuild）執行：放行 fzf 的按鍵綁定檔 → 裝工具 → 修 volume 權限 → 接上 dotfiles
