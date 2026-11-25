@@ -6,8 +6,10 @@
   "runArgs": ["--name", "embedded-practice"],
   // 容器的預設語系：C.UTF-8 是 Ubuntu 內建的，不用另外裝語系套件
   // CLAUDE_CONFIG_DIR：讓 Claude Code 把 .claude.json 也放進 ~/.claude，整包存到 Mac 上
+  // TZ：容器不會跟著 Mac 的時區，預設是 UTC；設成台北時間，date、ls、git log 才會顯示 +8
   "containerEnv": {
     "LANG": "C.UTF-8",
+    "TZ": "Asia/Taipei",
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
 
