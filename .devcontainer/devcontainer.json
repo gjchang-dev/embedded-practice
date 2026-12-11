@@ -1,7 +1,9 @@
 // 給人看：embedded-practice 的 Dev Container 設定
 {
   "name": "embedded-practice",
-  "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
+  // image 由同資料夾的 Dockerfile 建（base 是 mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04）
+  // apt 套件寫在 Dockerfile，成為 image 的一層，Rebuild 走 Docker 快取不用重新下載
+  "build": { "dockerfile": "Dockerfile" },
   "shutdownAction": "none",
   "runArgs": ["--name", "embedded-practice"],
   // 容器的預設語系：C.UTF-8 是 Ubuntu 內建的，不用另外裝語系套件
@@ -45,6 +47,7 @@
     "source=${localEnv:HOME}/.claude-devcontainer/embedded-practice,target=/home/vscode/.claude,type=bind"
   ],
 
-  // 容器建立時（包括每次 Rebuild）執行：放行 fzf 的按鍵綁定檔 → 裝工具（含 tig：終端機裡看 git 歷史）→ 修 volume 權限 → 接上 dotfiles → gh 已登入的話，讓 git push 改用 gh 的帳密
-  "postCreateCommand": "echo 'path-include=/usr/share/doc/fzf/*' | sudo tee /etc/dpkg/dpkg.cfg.d/zz-fzf-docs >/dev/null && sudo apt-get update && sudo apt-get install -y --no-install-recommends vim fzf ripgrep universal-ctags cscope tig && sudo chown vscode:vscode /commandhistory /home/vscode/.config /home/vscode/.config/gh && bash /home/vscode/dotfiles/install.sh && (gh auth status >/dev/null 2>&1 && gh auth setup-git || true)"
+  // 容器建立時（包括每次 Rebuild）執行：修 volume 權限 → 接上 dotfiles → gh 已登入的話，讓 git push 改用 gh 的帳密
+  // apt 套件不在這裡裝，在 Dockerfile（這裡裝的東西每次 Rebuild 都會重新下載）
+  "postCreateCommand": "sudo chown vscode:vscode /commandhistory /home/vscode/.config /home/vscode/.config/gh && bash /home/vscode/dotfiles/install.sh && (gh auth status >/dev/null 2>&1 && gh auth setup-git || true)"
 }
