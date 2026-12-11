@@ -6,6 +6,9 @@
   "build": { "dockerfile": "Dockerfile" },
   "shutdownAction": "none",
   "runArgs": ["--name", "embedded-practice"],
+  // 練習 repo 掛到 ~/git/ 底下，跟 Mac 的路徑一樣（預設是 /workspaces/<名稱>）
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/vscode/git/embedded-practice,type=bind",
+  "workspaceFolder": "/home/vscode/git/embedded-practice",
   // 容器的預設語系：C.UTF-8 是 Ubuntu 內建的，不用另外裝語系套件
   // CLAUDE_CONFIG_DIR：讓 Claude Code 把 .claude.json 也放進 ~/.claude，整包存到 Mac 上
   // TZ：容器不會跟著 Mac 的時區，預設是 UTC；設成台北時間，date、ls、git log 才會顯示 +8
@@ -35,8 +38,8 @@
   },
 
   "mounts": [
-    // Mac 上的 dotfiles 掛進容器：同一份檔案，Mac 改了容器馬上看到
-    "source=${localEnv:HOME}/git/dotfiles,target=/home/vscode/dotfiles,type=bind",
+    // Mac 上的 dotfiles 掛進容器的同一個路徑 ~/git/dotfiles：同一份檔案，Mac 改了容器馬上看到
+    "source=${localEnv:HOME}/git/dotfiles,target=/home/vscode/git/dotfiles,type=bind",
     // bash 歷史記錄存在 Docker named volume，Rebuild 只刪容器、不刪 volume
     "source=embedded-practice-bashhistory,target=/commandhistory,type=volume",
     // gh 的登入資料（~/.config/gh）存在 Docker named volume：Rebuild 不用重新 gh auth login
@@ -47,7 +50,7 @@
     "source=${localEnv:HOME}/.claude-devcontainer/embedded-practice,target=/home/vscode/.claude,type=bind"
   ],
 
-  // 容器建立時（包括每次 Rebuild）執行：修 volume 權限 → 接上 dotfiles → gh 已登入的話，讓 git push 改用 gh 的帳密
+  // 容器建立時（包括每次 Rebuild）執行：修 volume 和 ~/git 的權限（Docker 自動建的上層資料夾是 root 的）→ 接上 dotfiles → gh 已登入的話，讓 git push 改用 gh 的帳密
   // apt 套件不在這裡裝，在 Dockerfile（這裡裝的東西每次 Rebuild 都會重新下載）
-  "postCreateCommand": "sudo chown vscode:vscode /commandhistory /home/vscode/.config /home/vscode/.config/gh && bash /home/vscode/dotfiles/install.sh && (gh auth status >/dev/null 2>&1 && gh auth setup-git || true)"
+  "postCreateCommand": "sudo chown vscode:vscode /commandhistory /home/vscode/.config /home/vscode/.config/gh /home/vscode/git && bash /home/vscode/git/dotfiles/install.sh && (gh auth status >/dev/null 2>&1 && gh auth setup-git || true)"
 }

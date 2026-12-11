@@ -4,19 +4,19 @@
 
 **一句話：練習的程式碼，加上一台用完可以丟、隨時重建的 Ubuntu 開發機。**
 
-容器裡的 `/workspaces/embedded-practice` 就是 Mac 上這個資料夾（bind mount），兩邊是同一份檔案。
+容器裡的 `~/git/embedded-practice`（`/home/vscode/git/embedded-practice`）就是 Mac 上的 `~/git/embedded-practice`（bind mount），兩邊路徑一樣、是同一份檔案。
 
 ## 每天怎麼進來
 
 - 終端機：開 Ghostty → 打 `practice`（自動開 OrbStack、啟動容器、進 tmux，新 pane 都在容器裡）
 - VS Code：打開這個資料夾 → `Dev Containers: Reopen in Container`
 - 要跑 Mac 上的東西（`git push`、`brew`、`docker ps`）：tmux 裡 `Prefix M`（浮動視窗）或 `Prefix C`（新 window）
-- 快捷鍵忘了：Mac 上 `glow ~/git/dotfiles/CHEATSHEET.md`（容器裡沒裝 glow，路徑是 `~/dotfiles/CHEATSHEET.md`）
+- 快捷鍵忘了：Mac 上 `glow ~/git/dotfiles/CHEATSHEET.md`（容器裡沒裝 glow，路徑一樣是 `~/git/dotfiles/CHEATSHEET.md`）
 
 ## 內容
 
 - `.devcontainer/devcontainer.json`：Ubuntu 24.04 + gcc / gdb / cmake，另外裝 vim、fzf、ripgrep、universal-ctags、cscope、tig、gh。**容器要裝新工具改這裡**，再 Rebuild（Mac 的工具改 dotfiles 的 `Brewfile`）
-- 個人設定來自 [dotfiles](https://github.com/gjchang-dev/dotfiles)，從 Mac 的 `~/git/dotfiles` 掛進容器的 `/home/vscode/dotfiles`
+- 個人設定來自 [dotfiles](https://github.com/gjchang-dev/dotfiles)，從 Mac 的 `~/git/dotfiles` 掛進容器的同一個路徑 `~/git/dotfiles`
 - bash 歷史記錄存在 Docker named volume，Rebuild 不會不見
 
 ## 使用方式
