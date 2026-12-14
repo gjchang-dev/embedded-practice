@@ -1,0 +1,60 @@
+// 給人看：FRDM-IMX8MPLUS（i.MX 8M Plus FRDM 板）Yocto 建置用的 Dev Container
+// 實際位置 devcontainer/frdm-imx8mplus/；repo 根目錄的 .devcontainer 是指向 devcontainer/ 的捷徑（VS Code 只認 .devcontainer）
+// Reopen in Container 時 VS Code 會讓你選要開原本的還是這個
+{
+  "name": "frdm-imx8mplus",
+  "build": {
+    "dockerfile": "Dockerfile",
+    // 架構切換只改這一行：linux/arm64（原生，快）或 linux/amd64（Rosetta 模擬，跟 NXP 官方環境一致，慢）
+    // 改完要 Rebuild Container；兩種架構的 build 目錄要分開（見下方 yocto volume 的註解）
+    "options": ["--platform=linux/arm64"]
+  },
+  "shutdownAction": "none",
+  "runArgs": ["--name", "frdm-imx8mplus"],
+  // 整個 embedded-practice repo 掛進來（跟原本的容器同路徑），git 才能正常用
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/vscode/git/embedded-practice,type=bind",
+  "workspaceFolder": "/home/vscode/git/embedded-practice",
+  // LANG：bitbake 要 UTF-8 語系，用 Dockerfile 產生的 en_US.UTF-8
+  // MACHINE / DISTRO：NXP 的 imx-setup-release.sh 會讀這兩個環境變數，先設好預設值（FRDM-IMX8MPLUS、Wayland 桌面）
+  // 注意：FRDM 板不是 EVK（imx8mp-lpddr4-evk），兩塊板子 DRAM、device tree 不同，用錯 MACHINE 會開不了機
+  "containerEnv": {
+    "LANG": "en_US.UTF-8",
+    "TZ": "Asia/Taipei",
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "MACHINE": "imx8mp-lpddr4-frdm",
+    "DISTRO": "fsl-imx-xwayland"
+  },
+
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bierner.markdown-mermaid",
+        // .bb / .bbappend / .conf 語法高亮、跳到 recipe 定義
+        "yocto-project.yocto-bitbake",
+        "anthropic.claude-code"
+      ]
+    }
+  },
+
+  // 在 Mac 上、容器建立前執行：先建好 Claude Code 的資料夾，不用手動 mkdir
+  "initializeCommand": "mkdir -p ${localEnv:HOME}/.claude-devcontainer/frdm-imx8mplus",
+
+  "mounts": [
+    // Yocto 的原始碼、build、downloads、sstate-cache 全放這個 Docker volume：
+    // Mac 檔案系統不分大小寫，Yocto 直接 build 在 bind mount 上會出錯，而且非常慢
+    // 切換架構時 downloads、sstate-cache 可共用，但 build 目錄要分開（例如 build-arm64 / build-amd64）
+    "source=frdm-imx8mplus-yocto,target=/home/vscode/yocto,type=volume",
+    "source=${localEnv:HOME}/git/dotfiles,target=/home/vscode/git/dotfiles,type=bind",
+    "source=frdm-imx8mplus-bashhistory,target=/commandhistory,type=volume",
+    // gh 登入資料跟原本的 embedded-practice 容器共用同一個 volume：不用再登入一次
+    "source=embedded-practice-gh,target=/home/vscode/.config/gh,type=volume",
+    "source=${localEnv:HOME}/.claude-devcontainer/frdm-imx8mplus,target=/home/vscode/.claude,type=bind"
+  ],
+
+  // 修 volume 和 ~/git 的權限（Docker 自動建的是 root 的）→ 接上 dotfiles → gh 已登入就讓 git push 用 gh 的帳密
+  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/yocto /commandhistory /home/vscode/.config /home/vscode/.config/gh /home/vscode/git && bash /home/vscode/git/dotfiles/install.sh && (gh auth status >/dev/null 2>&1 && gh auth setup-git || true)"
+}

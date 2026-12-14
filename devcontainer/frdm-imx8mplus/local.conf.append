@@ -1,0 +1,19 @@
+# 給人看：要接到 Yocto build 目錄 conf/local.conf 最後面的設定（FRDM-IMX8MPLUS，Mac M4 10 核 / OrbStack 24 GiB）
+# 用法（在 build 目錄裡）：cat /home/vscode/git/embedded-practice/devcontainer/frdm-imx8mplus/local.conf.append >> conf/local.conf
+# 確認生效：bitbake-getvar --value BB_NUMBER_THREADS（寫在檔案最後面，會蓋掉 NXP setup script 前面寫的值）
+
+# --- GJ：資源與快取設定 ---
+# 同時跑幾個 task × 每個編譯 task 開幾個 gcc，兩個是相乘的；24 GiB ÷ 10 核 ≈ 每核 2.4 GB，這組數字夠用
+BB_NUMBER_THREADS = "8"
+PARALLEL_MAKE = "-j 10"
+
+# 煞車：load average 超過「CPU 數 × 1.5」就先不開新 task
+# 不用 BB_PRESSURE_MAX_*：容器裡沒有 /proc/pressure（PSI），設了沒作用，還會讓這個 loadfactor 失效
+BB_LOADFACTOR_MAX = "1.5"
+
+# 每個套件 build 完就刪中間檔，省硬碟（Mac 只剩 ~189 GB）
+INHERIT += "rm_work"
+
+# downloads、sstate 放在 build 目錄外：build-arm64 / build-amd64 可以共用
+DL_DIR = "/home/vscode/yocto/downloads"
+SSTATE_DIR = "/home/vscode/yocto/sstate-cache"
